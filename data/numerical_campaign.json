@@ -10,5 +10,8 @@
   "d5_seed": 20261205,
   "d5_strict_non_lidskii_count": 56,
   "d5_strict_non_lidskii_fraction": 0.07291666666666667,
-  "d5_max_relative_gap": 0.061616672757719225
+  "d5_max_relative_gap": 0.061616672757719225,
+  "d5_strict_non_weyl_lidskii_count": 56,
+  "d5_strict_non_weyl_lidskii_fraction": 0.07291666666666667,
+  "d5_max_weyl_lidskii_relative_gap": 0.061616672757719225
 }

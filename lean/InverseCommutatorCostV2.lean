@@ -141,6 +141,39 @@ theorem general_d_spike_exact (d : Nat) (hd : 2 <= d) :
   have h2 : (d : Int) - 1 + 1 = (d : Int) := by omega
   rw [h2, Int.mul_comm]
 
+/-- Proposition 5.2 / Corollary (General-d Weighted-Shift Upper Bound):
+    If every partial sum S_k satisfies S_k <= 2 * P for k = 1, ..., m (where P = ||F||_1 / 2),
+    then sum_{k=1}^m S_k <= 2 * m * P. Applied with m = d - 1 to the weighted shift C_shift,
+    this gives kappa_d(F) <= (1/2) * sum_{k=1}^{d-1} S_k <= (d - 1) * P(F),
+    bracketing d / 2 <= sup_{F != 0} kappa_d(F) / P(F) <= d - 1 for every d >= 2. -/
+def sumPrefix (f : Nat -> Int) : Nat -> Int
+  | 0 => 0
+  | n + 1 => sumPrefix f n + f n
+
+theorem sumPrefix_le_of_pointwise (f : Nat -> Int) (B : Int) (m : Nat)
+    (h : forall k, k < m -> f k <= B) :
+    sumPrefix f m <= (m : Int) * B := by
+  induction m with
+  | zero => simp [sumPrefix]
+  | succ m ih =>
+    simp only [sumPrefix]
+    have hm : sumPrefix f m <= (m : Int) * B := ih (fun k hk => h k (Nat.lt_succ_of_lt hk))
+    have hlast : f m <= B := h m (Nat.lt_succ_self m)
+    have hcast : ((m + 1 : Nat) : Int) * B = (m : Int) * B + B := by
+      have hc : ((m + 1 : Nat) : Int) = (m : Int) + 1 := by omega
+      rw [hc, Int.add_mul, Int.one_mul]
+    omega
+
+theorem general_d_weighted_shift_upper_bound (S : Nat -> Int) (P : Int) (d : Nat) (hd : 2 <= d)
+    (hS : forall k, k < d - 1 -> S k <= 2 * P) :
+    sumPrefix S (d - 1) <= 2 * ((d : Int) - 1) * P := by
+  have h1 := sumPrefix_le_of_pointwise S (2 * P) (d - 1) hS
+  have hcast : ((d - 1 : Nat) : Int) = (d : Int) - 1 := by omega
+  rw [hcast] at h1
+  have hmul : ((d : Int) - 1) * (2 * P) = 2 * ((d : Int) - 1) * P := by
+    rw [← Int.mul_assoc, Int.mul_comm ((d : Int) - 1) 2]
+  omega
+
 /-! ## 2. Exact Four-Level Formula and Universal Lower Bounds (Theorem 3.1) -/
 
 def max4 (a b c d : Int) : Int := max (max a b) (max c d)
@@ -948,6 +981,30 @@ def lidskiiTriplesD5 : List (List Nat × List Nat × List Nat) :=
 
 theorem lidskiiTriplesD5_count : lidskiiTriplesD5.length = 56 := by rfl
 
+/-- The 12 classical Weyl (r = 1, i,j >= 2) and dual-Weyl (r = 4) Horn triples in d = 5
+    not contained in the 56-triple Lidskii-Wielandt family (lambda(I)=0 or lambda(J)=0). -/
+def extraWeylTriplesD5 : List (List Nat × List Nat × List Nat) :=
+[
+  ([2], [2], [3]),
+  ([2], [3], [4]),
+  ([2], [4], [5]),
+  ([3], [2], [4]),
+  ([3], [3], [5]),
+  ([4], [2], [5]),
+  ([1, 2, 3, 5], [1, 2, 3, 5], [1, 2, 4, 5]),
+  ([1, 2, 3, 5], [1, 2, 4, 5], [1, 3, 4, 5]),
+  ([1, 2, 3, 5], [1, 3, 4, 5], [2, 3, 4, 5]),
+  ([1, 2, 4, 5], [1, 2, 3, 5], [1, 3, 4, 5]),
+  ([1, 2, 4, 5], [1, 2, 4, 5], [2, 3, 4, 5]),
+  ([1, 3, 4, 5], [1, 2, 3, 5], [2, 3, 4, 5])
+]
+
+/-- Full 68-inequality Weyl + Lidskii-Wielandt family in d = 5 (56 Lidskii-Wielandt + 12 Weyl/dual-Weyl). -/
+def weylLidskiiTriplesD5 : List (List Nat × List Nat × List Nat) :=
+  lidskiiTriplesD5 ++ extraWeylTriplesD5
+
+theorem weylLidskiiTriplesD5_count : weylLidskiiTriplesD5.length = 68 := by rfl
+
 def pick5 (v1 v2 v3 v4 v5 : Int) : Nat -> Int
   | 1 => v1
   | 2 => v2
@@ -988,6 +1045,21 @@ theorem d5_lidskii_relaxation_exact :
   · intro p1 p2 p3 p4 hp4 h1 h2 h3
     simp only [hornResidualD5, sumIdx, pick5] at h1 h2 h3
     omega
+
+/-- Theorem 7.1 (Part 1b - Full 68-Inequality Weyl + Lidskii-Wielandt Relaxation Optimum = 10):
+    p_Lid = (8, 8, 4, 0, 0) also satisfies all 12 additional r = 1 Weyl and r = 4 dual-Weyl
+    inequalities of d = 5, hence all 68 Weyl+Lidskii inequalities, so kappa_5^WL(F5) = 10 < 11. -/
+theorem d5_weyl_lidskii_relaxation_exact :
+    forall t, t ∈ weylLidskiiTriplesD5 -> 0 <= hornResidualD5 4 4 (-2) (-3) (-3) 8 8 4 0 t := by
+  intro t ht
+  rw [weylLidskiiTriplesD5, List.mem_append] at ht
+  rcases ht with hL | hW
+  · exact d5_lidskii_relaxation_exact.1 t hL
+  · simp only [extraWeylTriplesD5, List.mem_cons, List.not_mem_nil, or_false] at hW
+    rcases hW with
+      rfl | rfl | rfl | rfl | rfl | rfl |
+      rfl | rfl | rfl | rfl | rfl | rfl <;>
+    (simp only [hornResidualD5, sumIdx, pick5]; omega)
 
 /-- Theorem 7.1 (Part 2 - Non-Lidskii Horn Lower Bound = 11 > 10):
     The single genuine non-Lidskii Horn triple ({1,2,4}; {1,2,4}; {1,2,5})

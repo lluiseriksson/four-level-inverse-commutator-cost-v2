@@ -97,8 +97,11 @@ def main() -> int:
     t5_dict = horn_triples_recursive(5)
     t5_all = [tr for r in (1, 2, 3, 4) for tr in t5_dict[r]]
     t5_lid = [tr for tr in t5_all if is_lidskii_triple(*tr)]
+    t5_wl = [tr for tr in t5_all if is_lidskii_triple(*tr) or len(tr[0]) == 1 or len(tr[0]) == 4]
+    assert len(t5_lid) == 56 and len(t5_wl) == 68
     A5_full, K5_full = build_lp_matrix(t5_all, 5)
     A5_lid, K5_lid = build_lp_matrix(t5_lid, 5)
+    A5_wl, K5_wl = build_lp_matrix(t5_wl, 5)
 
     # 1. Deterministic N=768 campaign in d=4
     rng4 = np.random.default_rng(20260810)
@@ -135,8 +138,11 @@ def main() -> int:
     N5 = 768
     k5_horn = np.zeros(N5)
     k5_lid = np.zeros(N5)
+    k5_wl = np.zeros(N5)
     strict_gap_count = 0
+    strict_wl_gap_count = 0
     max_d5_rel_gap = 0.0
+    max_d5_wl_rel_gap = 0.0
     for idx in range(N5):
         gaps = rng5.exponential(scale=1.0, size=4)
         gaps /= gaps.sum()
@@ -144,11 +150,16 @@ def main() -> int:
         lam -= lam.mean()
         kh, _ = solve_lp(A5_full, K5_full, lam, 5)
         kl, _ = solve_lp(A5_lid, K5_lid, lam, 5)
+        kw, _ = solve_lp(A5_wl, K5_wl, lam, 5)
         k5_horn[idx] = kh
         k5_lid[idx] = kl
+        k5_wl[idx] = kw
         if kh - kl > 1e-9:
             strict_gap_count += 1
             max_d5_rel_gap = max(max_d5_rel_gap, (kh - kl) / kl)
+        if kh - kw > 1e-9:
+            strict_wl_gap_count += 1
+            max_d5_wl_rel_gap = max(max_d5_wl_rel_gap, (kh - kw) / kw)
 
     lp_err_label = f"{max_lp_err:.2e}"
     ctor_res_label = f"{max_ctor_res:.2e}"
@@ -166,6 +177,9 @@ def main() -> int:
         "d5_strict_non_lidskii_count": strict_gap_count,
         "d5_strict_non_lidskii_fraction": strict_gap_count / N5,
         "d5_max_relative_gap": max_d5_rel_gap,
+        "d5_strict_non_weyl_lidskii_count": strict_wl_gap_count,
+        "d5_strict_non_weyl_lidskii_fraction": strict_wl_gap_count / N5,
+        "d5_max_weyl_lidskii_relative_gap": max_d5_wl_rel_gap,
     }
     (data_dir / "numerical_campaign.json").write_text(json.dumps(campaign, indent=2) + "\n", encoding="utf-8")
 
@@ -321,39 +335,41 @@ def main() -> int:
         lam -= lam.mean()
         P5[idx] = float(lam[lam > 0].sum())
 
-    x_lid_norm = k5_lid / P5
+    x_wl_norm = k5_wl / P5
     y_horn_norm = k5_horn / P5
-    has_gap = (k5_horn - k5_lid) > 1e-9
-    ax1.plot([1.0, 2.55], [1.0, 2.55], color="#333333", ls="--", lw=1.0, label="No gap ($\\kappa_5 = \\kappa_5^{\\mathrm{Lid}}$)")
-    ax1.scatter(x_lid_norm[~has_gap], y_horn_norm[~has_gap], s=12, alpha=0.55, color="#4a5568", edgecolors="none",
-                label=f"Lidskii-exact ({int((~has_gap).sum())}/{N5})")
-    ax1.scatter(x_lid_norm[has_gap], y_horn_norm[has_gap], s=16, alpha=0.80, color="#c53030", edgecolors="none",
-                label=f"Non-Lidskii gap ({int(has_gap.sum())}/{N5})")
-    # Exact witness (4, 4, -2, -3, -3): P=8, kappa_Lid=10 -> 1.25, kappa_5=11 -> 1.375
+    has_gap = (k5_horn - k5_wl) > 1e-9
+    ax1.plot([1.0, 2.55], [1.0, 2.55], color="#333333", ls="--", lw=1.0, label="No gap ($\\kappa_5 = \\kappa_5^{\\mathrm{WL}}$)")
+    ax1.scatter(x_wl_norm[~has_gap], y_horn_norm[~has_gap], s=12, alpha=0.55, color="#4a5568", edgecolors="none",
+                label=f"Weyl+Lidskii exact ({int((~has_gap).sum())}/{N5})")
+    ax1.scatter(x_wl_norm[has_gap], y_horn_norm[has_gap], s=16, alpha=0.80, color="#c53030", edgecolors="none",
+                label=f"Non-Weyl/Lidskii gap ({int(has_gap.sum())}/{N5})")
+    # Exact witness (4, 4, -2, -3, -3): P=8, kappa_WL=10 -> 1.25, kappa_5=11 -> 1.375
     ax1.scatter([10 / 8], [11 / 8], s=70, color="#ecc94b", edgecolor="black", lw=1.1, zorder=6,
                 label=r"Exact witness $(4,4,-2,-3,-3)$")
     ax1.annotate(r"$F_5$: $10/8 \to 11/8$" + "\n(gap $+10\\%$)", xy=(1.25, 1.375), xytext=(1.42, 1.15),
                  fontsize=8.0, arrowprops=dict(arrowstyle="->", lw=0.8, color="black"))
-    ax1.set_xlabel(r"Lidskii relaxation tax $\kappa_5^{\mathrm{Lid}}(F) / P(F)$")
+    ax1.set_xlabel(r"68-ineq. Weyl+Lidskii tax $\kappa_5^{\mathrm{WL}}(F) / P(F)$")
     ax1.set_ylabel(r"Exact Horn LP tax $\kappa_5(F) / P(F)$")
-    ax1.set_title(r"$d=5$ Lidskii-to-Horn phase transition ($N=768$)")
+    ax1.set_title(r"$d=5$ Weyl+Lidskii to Horn transition ($N=768$)")
     ax1.set_xlim(0.98, 2.55)
     ax1.set_ylim(0.98, 2.55)
     ax1.legend(loc="upper left", frameon=True, framealpha=0.92, fontsize=7.6)
     ax1.grid(True, ls=":", alpha=0.45)
 
-    # Right panel: General-d spike exact tax ratio kappa_d(spike_d)/P = d/2
+    # Right panel: General-d spike exact tax ratio kappa_d(spike_d)/P = d/2 and shift upper bound d-1
     ds = np.arange(2, 9)
     spike_tax = ds / 2.0
+    shift_upper = ds - 1.0
+    ax2.plot(ds, shift_upper, "s--", color="#718096", lw=1.4, ms=4.5, label=r"Weighted-shift bound $\kappa_d/P \leq d-1$ (Prop. 5.2)")
     ax2.plot(ds, spike_tax, "o-", color="#2b6cb0", lw=2.0, ms=6, label=r"Exact spike $\kappa_d(F_{\mathrm{spike}}^{(d)})/P = d/2$ (Prop. 5.2)")
     ax2.axhline(1.0, color="#2f855a", ls="--", lw=1.2, label=r"Universal lower bound $\kappa_d/P \geq 1$ (sign-paired)")
     ax2.axhline(1.5, color="#b7791f", ls=":", lw=1.3, label=r"$d=4$ central-chamber ceiling $3/2$ (Thm. 5.1)")
     ax2.scatter([4], [2.0], s=85, color="#c53030", zorder=6, label=r"$d=4$ global ceiling $2$ at $(3,-1,-1,-1)$")
     ax2.set_xlabel(r"Hilbert-space dimension $d$")
     ax2.set_ylabel(r"Trace-norm tax $\kappa_d(F) / (\|F\|_1/2)$")
-    ax2.set_title(r"Exact general-$d$ spike law and dimension growth")
+    ax2.set_title(r"General-$d$ tax bracket $d/2 \leq \sup \kappa_d/P \leq d-1$")
     ax2.set_xticks(ds)
-    ax2.set_ylim(0.8, 4.3)
+    ax2.set_ylim(0.7, 7.5)
     ax2.legend(loc="upper left", frameon=True, framealpha=0.92, fontsize=7.6)
     ax2.grid(True, ls=":", alpha=0.45)
 

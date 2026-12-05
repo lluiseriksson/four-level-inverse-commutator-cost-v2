@@ -29,3 +29,6 @@ import InverseCommutatorCostV2
 #print axioms InverseCommutatorCostV2.d5_non_lidskii_lower_11
 #print axioms InverseCommutatorCostV2.d5_witness_matrix_exact
 #print axioms InverseCommutatorCostV2.d5_witness_numeric_closure
+#print axioms InverseCommutatorCostV2.general_d_weighted_shift_upper_bound
+#print axioms InverseCommutatorCostV2.weylLidskiiTriplesD5_count
+#print axioms InverseCommutatorCostV2.d5_weyl_lidskii_relaxation_exact

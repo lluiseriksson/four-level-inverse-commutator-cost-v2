@@ -122,8 +122,11 @@
     ],
     "d5_horn_total": 142,
     "d5_lidskii_count": 56,
+    "d5_weyl_lidskii_count": 68,
     "d5_non_lidskii_count": 86,
+    "d5_non_weyl_lidskii_count": 74,
     "kappa5_lidskii": 10,
+    "kappa5_weyl_lidskii": 10,
     "kappa5_exact": 11,
     "strict_gap": 1,
     "non_lidskii_triple": [

@@ -47,7 +47,10 @@ def test_d5_lidskii_to_horn_phase_transition() -> None:
     t5_lr = v2.horn_triples_lr(5)
     t5_all = [tr for r in (1, 2, 3, 4) for tr in t5_lr[r]]
     res = v2.verify_d5_phase_transition(t5_all)
+    assert res["d5_lidskii_count"] == 56
+    assert res["d5_weyl_lidskii_count"] == 68
     assert res["kappa5_lidskii"] == 10
+    assert res["kappa5_weyl_lidskii"] == 10
     assert res["kappa5_exact"] == 11
     assert res["strict_gap"] == 1
     assert res["matrix_verified"] is True

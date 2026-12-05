@@ -339,16 +339,20 @@ def verify_d5_phase_transition(t5_all: list[tuple[tuple[int, ...], tuple[int, ..
     assert sum(lam5) == 0
     mu5 = [2 * x for x in lam5]  # (8, 8, -4, -6, -6)
     lid5 = [tr for tr in t5_all if is_lidskii_triple(*tr)]
+    wl5 = [tr for tr in t5_all if is_lidskii_triple(*tr) or len(tr[0]) == 1 or len(tr[0]) == 4]
     non_lid5 = [tr for tr in t5_all if not is_lidskii_triple(*tr)]
+    non_wl5 = [tr for tr in t5_all if tr not in wl5]
     assert len(t5_all) == 142
     assert len(lid5) == 56
+    assert len(wl5) == 68
     assert len(non_lid5) == 86
+    assert len(non_wl5) == 74
 
-    # 1. p_Lid = (8, 8, 4, 0, 0) satisfies ALL 56 Lidskii inequalities with half-trace = 10
+    # 1. p_Lid = (8, 8, 4, 0, 0) satisfies ALL 56 Lidskii-Wielandt AND all 68 Weyl+Lidskii inequalities with half-trace = 10
     p_lid = [8, 8, 4, 0, 0]
     alpha_lid = p_lid
     beta_lid = [0, -p_lid[3], -p_lid[2], -p_lid[1], -p_lid[0]]
-    for I, J, K in lid5:
+    for I, J, K in wl5:
         res = sum(alpha_lid[i - 1] for i in I) + sum(beta_lid[j - 1] for j in J) - sum(mu5[k - 1] for k in K)
         assert res >= 0
 
@@ -394,8 +398,11 @@ def verify_d5_phase_transition(t5_all: list[tuple[tuple[int, ...], tuple[int, ..
         "witness_spectrum": lam5,
         "d5_horn_total": len(t5_all),
         "d5_lidskii_count": len(lid5),
+        "d5_weyl_lidskii_count": len(wl5),
         "d5_non_lidskii_count": len(non_lid5),
+        "d5_non_weyl_lidskii_count": len(non_wl5),
         "kappa5_lidskii": 10,
+        "kappa5_weyl_lidskii": 10,
         "kappa5_exact": 11,
         "strict_gap": 1,
         "non_lidskii_triple": [list(x) for x in nl_triple],
