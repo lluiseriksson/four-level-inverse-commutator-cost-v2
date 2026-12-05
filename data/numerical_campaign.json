@@ -1,0 +1,14 @@
+{
+  "d4_N": 768,
+  "d4_seed": 20260810,
+  "d4_max_lp_discrepancy": 4.440892098500626e-16,
+  "d4_max_lp_discrepancy_str": "4.44e-16",
+  "d4_max_constructor_residual": 1.207646657920782e-15,
+  "d4_max_constructor_residual_str": "1.21e-15",
+  "d4_max_norm_error": 2.220446049250313e-16,
+  "d5_N": 768,
+  "d5_seed": 20261205,
+  "d5_strict_non_lidskii_count": 56,
+  "d5_strict_non_lidskii_fraction": 0.07291666666666667,
+  "d5_max_relative_gap": 0.061616672757719225
+}

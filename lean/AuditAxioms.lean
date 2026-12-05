@@ -1,0 +1,31 @@
+/-
+  AuditAxioms.lean
+  Prints the axiom footprint of every exported theorem in InverseCommutatorCostV2.lean.
+-/
+import InverseCommutatorCostV2
+
+#print axioms InverseCommutatorCostV2.partialSum_nonneg_of_antitone_traceless
+#print axioms InverseCommutatorCostV2.weighted_shift_telescoping
+#print axioms InverseCommutatorCostV2.general_d_spike_exact
+#print axioms InverseCommutatorCostV2.d4_table1_lower_bound
+#print axioms InverseCommutatorCostV2.hornTriplesD4_count
+#print axioms InverseCommutatorCostV2.d4_upper_central_all_41_horn
+#print axioms InverseCommutatorCostV2.d4_upper_outer_all_41_horn
+#print axioms InverseCommutatorCostV2.d4_lower_central_all_41_horn
+#print axioms InverseCommutatorCostV2.d4_lower_outer_all_41_horn
+#print axioms InverseCommutatorCostV2.outerC_exact
+#print axioms InverseCommutatorCostV2.centralC_exact
+#print axioms InverseCommutatorCostV2.reflection_involution_exact
+#print axioms InverseCommutatorCostV2.outer_upper_radicands_nonneg
+#print axioms InverseCommutatorCostV2.central_upper_weights_exact
+#print axioms InverseCommutatorCostV2.minimal_optimal_rank_equals_inertia
+#print axioms InverseCommutatorCostV2.trace_norm_tax_bounds
+#print axioms InverseCommutatorCostV2.trace_norm_tax_central_subbound
+#print axioms InverseCommutatorCostV2.trace_norm_tax_lower_eq_iff
+#print axioms InverseCommutatorCostV2.trace_norm_tax_upper_eq_iff
+#print axioms InverseCommutatorCostV2.three_kick_equilateral_constants
+#print axioms InverseCommutatorCostV2.lidskiiTriplesD5_count
+#print axioms InverseCommutatorCostV2.d5_lidskii_relaxation_exact
+#print axioms InverseCommutatorCostV2.d5_non_lidskii_lower_11
+#print axioms InverseCommutatorCostV2.d5_witness_matrix_exact
+#print axioms InverseCommutatorCostV2.d5_witness_numeric_closure

@@ -1,0 +1,512 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[left=1.1in,right=0.95in,top=0.95in,bottom=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{seqsplit}
+\usepackage{xcolor}
+\setlength{\emergencystretch}{2em}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\spec}{spec}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\dist}{dist}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\Lid}{\mathrm{Lid}}
+
+\title{\textbf{The Exact Four-Level Inverse Commutator Cost:}\\
+\large Horn--Littlewood--Richardson Facets, Rank Transitions, Dimension-Five Non-Lidskii Obstruction, and Sharp Loop Synthesis}
+
+\author{Lluis Eriksson\\
+\small Independent Researcher, \"Ostersund, Sweden\\
+\small \texttt{editor@airr.science}}
+
+\date{5 December 2026\\
+\vspace{0.35em}
+\small AIRR Record \texttt{ARR-2026-3M1EEG1T689ADSMW} (v2) $\;\cdot\;$ Artifacts: \url{https://github.com/lluiseriksson/four-level-inverse-commutator-cost-v2} (\texttt{v1.0.0})}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a traceless Hermitian $d$-level target $F \in M_d(\mathbb{C})$, we study the inverse Hermitian-commutator Hilbert--Schmidt cost
+\[
+\kappa_d(F) := \inf\bigl\{\|A\|_{\HS}\|B\|_{\HS} : A = A^*,\; B = B^*,\; -i[A,B] = F\bigr\}.
+\]
+First, we give an elementary weighted-shift construction proving self-commutator existence in every finite dimension $d$, eliminate circularity in the single-matrix reduction, and show via Horn's theorem (with explicit unitary alignment) that $\kappa_d(F)$ equals one half of a finite rational linear program for the squared singular spectrum $p = \spec(CC^*)$ of $CC^* - C^*C = 2F$. Consequently $\kappa_d$ is a unitary-invariant, continuous, positively homogeneous polyhedral spectral function that attains its minimum and is rational on rational spectra.
+
+In dimension $d=4$, with ordered eigenvalues $\lambda_1 \ge \lambda_2 \ge \lambda_3 \ge \lambda_4$, we prove the closed formula
+\[
+\kappa_4(F) = \max\bigl\{\lambda_1 - \lambda_3,\; \lambda_2 - \lambda_4,\; \lambda_1 - 2\lambda_2 - \lambda_3,\; \lambda_2 + 2\lambda_3 - \lambda_4\bigr\}.
+\]
+The lower bounds are certified by eight elementary Weyl/Lidskii Horn inequalities (without invoking Klyachko--Knutson--Tao saturation), and four closed matrix constructors---including a coherent rank-two central constructor achieving exact off-diagonal cancellation $xy = zw$---attain them across every chamber, wall, and degeneracy. On every nonzero four-level stratum, the least optimal singular rank equals $\max\{n_+(F), n_-(F)\}$, where $n_\pm$ are the positive and negative inertia indices. We establish the sharp trace-norm tax interval $1 \le \kappa_4(F)/(\|F\|_1/2) \le 2$ with complete equality characterizations (plus the central-chamber ceiling $3/2$), prove the general-$d$ spike law $\kappa_d(\diag(d-1,-1,\dots,-1)) = d(d-1)/2$ (ratio $d/2$), and obtain the exact balanced three-kick loop perimeter $\inf S_2^2 = 12\sqrt{3}\,\kappa_4(F)$.
+
+Finally, we prove that $d=4$ is the exact threshold of the Lidskii regime: in $d=5$, for $F_5 = \diag(4,4,-2,-3,-3)$, the 56-inequality Weyl/Lidskii relaxation yields $\kappa_5^{\Lid}(F_5) = 10$, whereas the single genuinely non-Lidskii Horn triple $(\{1,2,4\};\{1,2,4\};\{1,2,5\})$ ($c^{(2)}_{(1),(1)} = 1$) lifts the cost to $\kappa_5(F_5) = 11$, attained by an explicit five-entry rank-three matrix. All core theorems are machine-checked in standalone zero-Mathlib Lean~4.36.0 (25 declarations, zero \texttt{sorry}, zero warnings, zero custom axioms), accompanied by an AST-audited zero-float SymPy verifier and deterministic SciPy/HiGHS validation.
+\end{abstract}
+
+\section{The inverse question and the novelty boundary}
+
+Every trace-zero complex matrix is a commutator $[X,Y]$ \cite{shoda1936,albert1957,thompson1958}. For Hermitian targets, every finite-dimensional trace-zero Hermitian matrix is in fact a \emph{self-commutator} $CC^* - C^*C = -2i[A,B]$ (with $C = A + iB$ and $A, B$ Hermitian); in infinite dimensions the corresponding compact-operator characterization was established by Fan and Fong \cite{fan1980} following Radjavi \cite{radjavi1966}, while in every finite dimension $d$ existence follows in five lines from an explicit diagonal-partial-sum weighted shift proved in Proposition~\ref{prop:shift} below. Those existence results do not answer the inverse metric question: for a \emph{fixed} traceless Hermitian target $F \in M_d(\mathbb{C})$, what is the least Hilbert--Schmidt size of Hermitian factors generating it? We study
+\begin{equation}\label{eq:kappa-def}
+\kappa_d(F) := \inf\bigl\{\|A\|_{\HS}\|B\|_{\HS} : A = A^*,\; B = B^*,\; -i[A,B] = F\bigr\},
+\end{equation}
+where $F = F^* \in M_d(\mathbb{C})$, $\Tr F = 0$, and the unnormalized Hilbert--Schmidt norm is $\|X\|_{\HS}^2 := \Tr(X^*X)$. Scalar parts of $A$ and $B$ leave $[A,B]$ invariant and can only increase $\|A\|_{\HS}^2$ and $\|B\|_{\HS}^2$ by orthogonality to the traceless subspace, so feasible factors may always be taken traceless.
+
+Nearby quantitative matrix-analysis literature addresses distinct questions. B\"ottcher--Wenzel inequalities bound a commutator from above in terms of its factors and classify forward extremizers \cite{bottcher2005,bottcher2008,cheng2010}. Quantitative commutator theorems bound mixed operator--Hilbert--Schmidt norms for arbitrary (not necessarily Hermitian) trace-zero matrices \cite{johnson2013,angel2015}. Self-commutator studies establish existence in operator algebras or forward norm estimates \cite{radjavi1966,fan1980,nagy2007,gil2017}. By contrast, \eqref{eq:kappa-def} prescribes the entire Hermitian target spectrum, constrains both factors to be Hermitian, and minimizes their $\HS$--$\HS$ product.
+
+Our analytical engine is classical: Weyl and Lidskii--Wielandt eigenvalue inequalities \cite{lidskii1950,wielandt1955} and Horn's theorem together with its representation-theoretic completion \cite{horn1962,klyachko1998,knutson1999,fulton2000,knutson2004} characterize the possible spectra of sums of Hermitian matrices. We claim neither that cone nor its inequalities. The contribution here is to reduce the prescribed Hermitian inverse-commutator problem \eqref{eq:kappa-def} to a symmetric Horn linear program in every finite dimension, solve the four-level problem in closed form with explicit equality constructors and exact rank/tax laws, translate the optimum into balanced three-kick quantum loop synthesis, and prove that dimension five is the exact onset of genuinely non-Lidskii Horn facets.
+
+Compared with the three-level case treated in \cite{eriksson2026qutrit}, dimension four is not a routine dimensional increment: the qutrit maximum of adjacent spectral gaps fails in $d=4$ (already on the spectral spike $(3,-1,-1,-1)$), two genuinely non-gap linear facets $L_3, L_4$ appear, coherent rank-two constructors with exact off-diagonal interference cancellation replace simple weighted shifts in the central chambers, and the minimal optimal singular rank undergoes a chamber transition controlled by spectral inertia. This v2 revision resolves all technical points identified in v1 screening (eliminating the general-$d$ nonemptiness circularity, adding explicit $F=0$ guards and unitary alignment, clarifying self-commutator versus general-commutator attribution, stating the explicit $p_3 \ge 0$ step and Lidskii structure of Table~\ref{tab:horn-duals}, fixing numerical formatting and POSIX replay syntax), adds the general-$d$ spike law (Proposition~\ref{prop:general-d-spike}) and exact $d=5$ Lidskii-to-Horn phase transition (Theorem~\ref{thm:d5-transition}), and provides standalone zero-Mathlib Lean~4.36.0 and AST-audited zero-float SymPy verification.
+
+\section{Constructive existence and Horn LP reduction in every finite dimension}
+
+We first prove finite-dimensional Hermitian self-commutator existence directly and constructively, eliminating any circularity in nonemptiness for the general-$d$ Horn linear program.
+
+\begin{proposition}[Constructive weighted-shift self-commutator existence]\label{prop:shift}
+Let $F = F^* \in M_d(\mathbb{C})$ be traceless with ordered eigenvalues $\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_d$ and spectral decomposition $F = U\diag(\lambda_1,\dots,\lambda_d)U^*$. Define the partial sums $S_0 := 0$ and $S_k := 2\sum_{j=1}^k \lambda_j$ for $1 \le k \le d$. Then $S_k \ge 0$ for every $0 \le k \le d$, $S_d = 0$, and the explicit bidiagonal matrix
+\begin{equation}\label{eq:shift-ctor}
+C_{\mathrm{shift}} := U \left(\sum_{k=1}^{d-1} \sqrt{S_k}\, E_{k,k+1}\right) U^*
+\end{equation}
+satisfies $C_{\mathrm{shift}}C_{\mathrm{shift}}^* - C_{\mathrm{shift}}^*C_{\mathrm{shift}} = 2F$ and
+\begin{equation}\label{eq:shift-bound}
+\kappa_d(F) \le \frac{1}{2}\|C_{\mathrm{shift}}\|_{\HS}^2 = \frac{1}{2}\sum_{k=1}^{d-1} S_k = \sum_{k=1}^{d-1} (d - k)\lambda_k.
+\end{equation}
+In particular, setting $A = (C_{\mathrm{shift}} + C_{\mathrm{shift}}^*)/2$ and $B = (C_{\mathrm{shift}} - C_{\mathrm{shift}}^*)/(2i)$ yields Hermitian matrices with $-i[A,B] = F$.
+\end{proposition}
+
+\begin{proof}
+Because $\sum_{j=1}^d \lambda_j = 0$, we have $S_d = 0$. Suppose for contradiction that $S_k < 0$ for some $1 \le k < d$. Since $\lambda_1 \ge \dots \ge \lambda_k$, we have $2k\lambda_k \le S_k < 0$, so $\lambda_k < 0$, and hence $\lambda_j \le \lambda_k < 0$ for all $j > k$. Then $0 = S_d = S_k + 2\sum_{j=k+1}^d \lambda_j < 0$, a contradiction. Thus $S_k \ge 0$ for every $k$, so every $\sqrt{S_k}$ is real and well-defined. Direct matrix multiplication gives
+\[
+C_{\mathrm{shift}}C_{\mathrm{shift}}^* = U\diag(S_1,\dots,S_{d-1},0)U^*, \qquad
+C_{\mathrm{shift}}^*C_{\mathrm{shift}} = U\diag(0,S_1,\dots,S_{d-1})U^*,
+\]
+whose difference has diagonal entries $S_k - S_{k-1} = 2\lambda_k$ for $1 \le k \le d$, yielding $2F$. Moreover $\|C_{\mathrm{shift}}\|_{\HS}^2 = \sum_{k=1}^{d-1} S_k = 2\sum_{k=1}^{d-1}(d-k)\lambda_k$. Taking $A = (C_{\mathrm{shift}} + C_{\mathrm{shift}}^*)/2$ and $B = (C_{\mathrm{shift}} - C_{\mathrm{shift}}^*)/(2i)$ gives $-i[A,B] = \frac{1}{2}(C_{\mathrm{shift}}C_{\mathrm{shift}}^* - C_{\mathrm{shift}}^*C_{\mathrm{shift}}) = F$ and $\|A\|_{\HS}\|B\|_{\HS} \le \frac{1}{2}(\|A\|_{\HS}^2 + \|B\|_{\HS}^2) = \frac{1}{2}\|C_{\mathrm{shift}}\|_{\HS}^2$, establishing \eqref{eq:shift-bound}.
+\end{proof}
+
+The next step reduces the two-factor Hermitian problem to a single arbitrary matrix $C$, keeping the infimum until attainment is proved in Theorem~\ref{thm:horn-lp}.
+
+\begin{lemma}[Balanced self-commutator reduction]\label{lem:balanced}
+For every traceless Hermitian $F \in M_d(\mathbb{C})$, the feasible set of \eqref{eq:kappa-def} is nonempty and
+\begin{equation}\label{eq:balanced-inf}
+2\kappa_d(F) = \inf\bigl\{\|C\|_{\HS}^2 : C \in M_d(\mathbb{C}),\; CC^* - C^*C = 2F\bigr\}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Nonemptiness of both feasible sets follows from Proposition~\ref{prop:shift}. If $F = 0$, taking $A = B = 0$ and $C = 0$ shows both sides equal $0$. Assume now $F \ne 0$. Given Hermitian $A, B$ with $-i[A,B] = F$, neither $A$ nor $B$ can vanish, so $s := (\|B\|_{\HS}/\|A\|_{\HS})^{1/2} > 0$ is strictly positive. Putting $C := sA + is^{-1}B$ gives
+\begin{align*}
+CC^* - C^*C &= -2i[sA, s^{-1}B] = -2i[A,B] = 2F,\\
+\|C\|_{\HS}^2 &= s^2\|A\|_{\HS}^2 + s^{-2}\|B\|_{\HS}^2 = 2\|A\|_{\HS}\|B\|_{\HS}.
+\end{align*}
+Conversely, for any $C \in M_d(\mathbb{C})$ with $CC^* - C^*C = 2F$, the Hermitian parts $A = (C+C^*)/2$ and $B = (C-C^*)/(2i)$ obey $-i[A,B] = F$ and $2\|A\|_{\HS}\|B\|_{\HS} \le \|A\|_{\HS}^2 + \|B\|_{\HS}^2 = \|C\|_{\HS}^2$. Taking infima proves \eqref{eq:balanced-inf}.
+\end{proof}
+
+We fix standard Horn notation \cite{horn1962,fulton2000}. For $1 \le r < d$, let $T_r^d$ be the set of triples $(I,J,K)$ of $r$-element subsets of $\{1,\dots,d\}$ (written in increasing order $i_1 < \dots < i_r$) whose associated partitions $\lambda(I) := (i_r - r, \dots, i_1 - 1)$ satisfy $c^{\lambda(K)}_{\lambda(I),\lambda(J)} > 0$, where $c^\nu_{\lambda,\mu}$ is the Littlewood--Richardson coefficient. By the Horn--Klyachko--Knutson--Tao theorem \cite{horn1962,klyachko1998,knutson1999,fulton2000}, for nonincreasing spectra $\alpha, \beta, \gamma \in \mathbb{R}^d$ with $\sum \gamma_k = \sum \alpha_i + \sum \beta_j$, there exist Hermitian matrices $\tilde{P}, \tilde{Q}$ with $\spec\tilde{P} = \alpha$, $\spec\tilde{Q} = \beta$, and $\spec(\tilde{P} + \tilde{Q}) = \gamma$ if and only if
+\begin{equation}\label{eq:horn-ineq}
+\sum_{k \in K} \gamma_k \le \sum_{i \in I} \alpha_i + \sum_{j \in J} \beta_j
+\qquad \text{for every } (I,J,K) \in T_r^d,\; 1 \le r < d.
+\end{equation}
+A triple $(I,J,K) \in T_r^d$ with $\lambda(I) = 0$ (i.e., $I = \{1,\dots,r\}$) or $\lambda(J) = 0$ reduces \eqref{eq:horn-ineq} to an elementary Weyl ($r=1$) or Lidskii--Wielandt ($r \ge 2$) inequality \cite{lidskii1950,wielandt1955}, which requires only classical variational principles and not Littlewood--Richardson saturation.
+
+\begin{theorem}[General inverse-commutator Horn program]\label{thm:horn-lp}
+Let $\lambda_1 \ge \dots \ge \lambda_d$ be the ordered eigenvalues of a traceless Hermitian matrix $F \in M_d(\mathbb{C})$. For $p = (p_1,\dots,p_{d-1}) \in \mathbb{R}^{d-1}$, define
+\[
+\alpha(p) := (p_1, \dots, p_{d-1}, 0), \qquad
+\beta(p) := (0, -p_{d-1}, \dots, -p_1), \qquad
+\gamma := 2\lambda.
+\]
+Then the infima in \eqref{eq:kappa-def} and \eqref{eq:balanced-inf} are attained, and
+\begin{equation}\label{eq:horn-lp}
+\kappa_d(F) = \frac{1}{2} \min_{p_1 \ge \dots \ge p_{d-1} \ge 0} \left\{ \sum_{j=1}^{d-1} p_j : (\alpha(p), \beta(p), \gamma) \text{ obey \eqref{eq:horn-ineq}} \right\}.
+\end{equation}
+In particular, $\kappa_d$ is a unitary-invariant, continuous, positively homogeneous polyhedral function of the ordered spectrum $\lambda$. Whenever $\lambda \in \mathbb{Q}^d$, $\kappa_d(F)$ is rational and admits exact rational primal and dual LP certificates.
+\end{theorem}
+
+\begin{proof}
+For any $C \in M_d(\mathbb{C})$ satisfying $CC^* - C^*C = 2F$, put $P := CC^*$ and $Q := C^*C$. Both are positive semidefinite with the same nonincreasing spectrum $p_1 \ge \dots \ge p_d \ge 0$, and $P + (-Q) = 2F$. If $p_d > 0$, replacing $P, Q$ by $P - p_d I_d$ and $Q - p_d I_d$ preserves positive semidefiniteness, isospectrality, and the difference $2F$, while reducing the common trace by $d p_d > 0$ (and yielding a new matrix $C'$ via singular value decomposition with $\|C'\|_{\HS}^2 = \|C\|_{\HS}^2 - d p_d$). Thus we may restrict to $p_d = 0$, giving spectra $\spec P = \alpha(p)$, $\spec(-Q) = \beta(p)$, and $\spec(P + (-Q)) = 2\lambda$, which satisfy \eqref{eq:horn-ineq} by Horn's theorem.
+
+Conversely, suppose $p_1 \ge \dots \ge p_{d-1} \ge 0$ satisfies \eqref{eq:horn-ineq}. Since $\sum \alpha_i + \sum \beta_j = 0 = \sum 2\lambda_k$, Horn's theorem supplies Hermitian matrices $\tilde{P}$ and $\tilde{R}$ with $\spec\tilde{P} = \alpha(p)$, $\spec\tilde{R} = \beta(p)$, and $\spec(\tilde{P} + \tilde{R}) = 2\lambda = \spec(2F)$. Because $\tilde{P} + \tilde{R}$ and $2F$ are isospectral Hermitian matrices, there exists a unitary $W \in U(d)$ such that $W(\tilde{P} + \tilde{R})W^* = 2F$. Setting $P := W\tilde{P}W^*$ and $Q := -W\tilde{R}W^*$ preserves spectra: $P, Q \succeq 0$ share the exact spectrum $(p_1,\dots,p_{d-1},0)$ and satisfy the matrix equality $P - Q = 2F$. Writing $P = U\diag(\alpha(p))U^*$ and $Q = V\diag(\alpha(p))V^*$ with $U, V \in U(d)$, the matrix $C := U\diag(\sqrt{\alpha(p)})V^*$ satisfies $CC^* = P$, $C^*C = Q$, $CC^* - C^*C = 2F$, and $\|C\|_{\HS}^2 = \sum_{j=1}^{d-1} p_j$.
+
+Nonemptiness of the feasible polyhedron $\mathcal{P}_d(\lambda)$ in \eqref{eq:horn-lp} is guaranteed directly by Proposition~\ref{prop:shift}: sorting $(S_1,\dots,S_{d-1},0)$ in nonincreasing order gives an explicit feasible vector $p_{\mathrm{shift}} \in \mathcal{P}_d(\lambda)$. Because $\mathcal{P}_d(\lambda)$ is a nonempty closed polyhedron in the nonnegative orthant and the linear objective $\sum_{j=1}^{d-1} p_j$ has compact sublevel sets $\{p \ge 0 : \sum p_j \le M\}$, the minimum in \eqref{eq:horn-lp} is attained. By the preceding construction and Lemma~\ref{lem:balanced}, the infima in \eqref{eq:balanced-inf} and \eqref{eq:kappa-def} are attained as well (with $A = (C+C^*)/2$, $B = (C-C^*)/(2i)$, since $\|A\|_{\HS}^2 + \|B\|_{\HS}^2 = \|C\|_{\HS}^2$ and optimality forces $\|A\|_{\HS} = \|B\|_{\HS}$ whenever $F \ne 0$, else rescaling would strictly lower $\|C\|_{\HS}^2$). Continuity, positive homogeneity, polyhedrality, and rationality on $\mathbb{Q}^d$ are standard properties of the optimal value of a finite linear program with rational constraint matrix whose right-hand side is linear in $\lambda$.
+\end{proof}
+
+\begin{remark}
+Equation~\eqref{eq:horn-lp} provides an exact finite algorithm in every dimension $d$, though the number of Horn triples grows rapidly ($41$ for $d=4$, $142$ for $d=5$). As we prove next, $d=4$ still admits a compact four-facet closed formula certified purely by Weyl/Lidskii inequalities, whereas $d=5$ crosses into the genuinely non-Lidskii Horn regime.
+\end{remark}
+
+\section{The exact four-level formula}\label{sec:d4-formula}
+
+Let $F = F^* \in M_4(\mathbb{C})$ be traceless with ordered eigenvalues $\lambda_1 \ge \lambda_2 \ge \lambda_3 \ge \lambda_4$. Define the three nonnegative adjacent spectral gaps
+\begin{equation}\label{eq:gaps}
+a := \lambda_1 - \lambda_2 \ge 0, \qquad b := \lambda_2 - \lambda_3 \ge 0, \qquad c := \lambda_3 - \lambda_4 \ge 0.
+\end{equation}
+Inverting \eqref{eq:gaps} under $\sum_{j=1}^4 \lambda_j = 0$ gives
+\[
+(\lambda_1, \lambda_2, \lambda_3, \lambda_4) = \frac{1}{4}\bigl(3a + 2b + c,\; -a + 2b + c,\; -a - 2b + c,\; -a - 2b - 3c\bigr).
+\]
+
+\begin{theorem}[Exact four-level inverse commutator cost]\label{thm:d4-exact}
+For every traceless Hermitian $F \in M_4(\mathbb{C})$ with ordered eigenvalues $\lambda_1 \ge \lambda_2 \ge \lambda_3 \ge \lambda_4$,
+\begin{equation}\label{eq:kappa4-formula}
+\kappa_4(F) = \max\{L_1, L_2, L_3, L_4\},
+\end{equation}
+where
+\begin{align*}
+L_1 &= \lambda_1 - \lambda_3 = a + b, & L_2 &= \lambda_2 - \lambda_4 = b + c,\\
+L_3 &= \lambda_1 - 2\lambda_2 - \lambda_3 = \tfrac{1}{2}(3a - c), & L_4 &= \lambda_2 + 2\lambda_3 - \lambda_4 = \tfrac{1}{2}(3c - a).
+\end{align*}
+The minimum in \eqref{eq:kappa-def} is attained everywhere, including all chamber walls and degeneracies.
+\end{theorem}
+
+\subsection{Four exact Weyl/Lidskii lower certificates}\label{subsec:d4-lower}
+
+Set $\mu := 2\lambda$ (so $\sum_{j=1}^4 \mu_j = 0$), $p = (p_1, p_2, p_3, 0)$ with $p_1 \ge p_2 \ge p_3 \ge 0$, and $s := p_1 + p_2 + p_3$. Table~\ref{tab:horn-duals} lists the eight Horn triples $(I;J;K)$ used for the four lower bounds, applied to $\alpha = (p_1,p_2,p_3,0)$, $\beta = (0,-p_3,-p_2,-p_1)$, and $\gamma = \mu$. Note transparently that every triple in Table~\ref{tab:horn-duals} has either $\lambda(I) = 0$ or $\lambda(J) = 0$; thus all eight are elementary Weyl or Lidskii--Wielandt inequalities, so the lower-bound half of Theorem~\ref{thm:d4-exact} is completely self-contained and does not depend on Klyachko--Knutson--Tao saturation.
+
+\begin{table}[ht]
+\centering
+\caption{Weyl/Lidskii Horn inequalities certifying the four lower bounds in Theorem~\ref{thm:d4-exact}. Each row satisfies $\lambda(I)=0$ or $\lambda(J)=0$.}
+\label{tab:horn-duals}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Facet & Horn triples $(I;J;K)$ & Consequences (using $\sum \mu_j = 0$) & Extra bound \\
+\midrule
+$L_1$ & $(1;1;1),\; (123;124;124)$ & $\mu_1 \le p_1,\; -\mu_3 \le p_2$ & $0 \le p_3$ \\
+$L_2$ & $(2;1;2),\; (123;123;123)$ & $\mu_2 \le p_2,\; -\mu_4 \le p_1$ & $0 \le p_3$ \\
+$L_3$ & $(1;1;1),\; (12;14;14),\; (123;134;134)$ & $\mu_1 \le p_1,\; \mu_1+\mu_4 \le p_2,\; -\mu_2 \le p_3$ & --- \\
+$L_4$ & $(3;1;3),\; (23;12;23),\; (123;123;123)$ & $\mu_3 \le p_3,\; \mu_2+\mu_3 \le p_2,\; -\mu_4 \le p_1$ & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Summing the displayed inequalities within each row---explicitly including $p_3 \ge 0$ for the $L_1$ and $L_2$ rows, and substituting $\mu_4 = -\mu_1 - \mu_2 - \mu_3$ for $L_3$---yields
+\[
+s = p_1 + p_2 + p_3 \ge \max\bigl\{\mu_1 - \mu_3,\; \mu_2 - \mu_4,\; \mu_1 - 2\mu_2 - \mu_3,\; \mu_2 + 2\mu_3 - \mu_4\bigr\} = 2\max\{L_1, L_2, L_3, L_4\}.
+\]
+By Lemma~\ref{lem:balanced} and the necessity direction of \eqref{eq:horn-ineq} (which requires only Weyl/Lidskii), $\kappa_4(F) \ge \max\{L_1, L_2, L_3, L_4\}$. Notice that $L_3$ and $L_4$ are not spectral diameters or adjacent gaps; they emerge from three-inequality Lidskii combinations when $\lambda_2 < 0$ or $\lambda_3 > 0$.
+
+\subsection{Four spectral chambers and explicit attainment constructors}\label{subsec:d4-upper}
+
+The nonnegative gap octant $\{a,b,c \ge 0\}$ is covered by the four closed chambers in Table~\ref{tab:chambers}. On every overlap the active formulas and optimal spectra $p$ agree continuously. We construct $C \in M_4(\mathbb{C})$ directly on each chamber, proving attainment without invoking Horn sufficiency.
+
+\begin{table}[ht]
+\centering
+\caption{Partition of the gap octant $a,b,c \ge 0$, optimal squared singular spectra $p = \spec(CC^*)$, active facets, and interior ranks.}
+\label{tab:chambers}
+\small
+\begin{tabular}{@{}llllc@{}}
+\toprule
+Chamber & Gap inequality & Optimal $p = \spec(CC^*)$ & Active cost & Interior rank \\
+\midrule
+Upper central & $c \le a \le c + 2b$ & $(2\lambda_1,\; -2\lambda_3,\; 0,\; 0)$ & $L_1 = a + b$ & $2$ \\
+Upper outer   & $a \ge c + 2b$       & $(2\lambda_1,\; a - c,\; -2\lambda_2,\; 0)$ & $L_3 = (3a - c)/2$ & $3$ \\
+Lower central & $a \le c \le a + 2b$ & $(-2\lambda_4,\; 2\lambda_2,\; 0,\; 0)$ & $L_2 = b + c$ & $2$ \\
+Lower outer   & $c \ge a + 2b$       & $(-2\lambda_4,\; c - a,\; 2\lambda_3,\; 0)$ & $L_4 = (3c - a)/2$ & $3$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Without loss of generality, by unitary invariance, assume $F = \diag(\lambda_1,\lambda_2,\lambda_3,\lambda_4)$. If $F = 0$, $C = 0$ attains $\kappa_4(0) = 0$. Assume $F \ne 0$.
+
+\paragraph{Upper outer chamber ($a \ge c + 2b$, equivalently $\lambda_2 \le 0$).}
+Set
+\begin{equation}\label{eq:outer-ctor}
+C = \sqrt{2\lambda_1}\, E_{14} + \sqrt{-2(\lambda_2 + \lambda_3)}\, E_{43} + \sqrt{-2\lambda_2}\, E_{32}.
+\end{equation}
+Because $\lambda_1 \ge 0$, $\lambda_2 \le 0$, and $\lambda_3 \le \lambda_2 \le 0$, all three radicands are nonnegative. Direct multiplication yields $CC^* - C^*C = 2\diag(\lambda_1,\lambda_2,\lambda_3,\lambda_4)$ (using $\lambda_1 + \lambda_2 + \lambda_3 + \lambda_4 = 0$ for the fourth diagonal entry $-2(\lambda_2+\lambda_3) - 2\lambda_1 = 2\lambda_4$), with squared singular values $(2\lambda_1, -2(\lambda_2+\lambda_3), -2\lambda_2, 0) = (2\lambda_1, a-c, -2\lambda_2, 0)$ and
+\[
+\|C\|_{\HS}^2 = 2\lambda_1 - 2(\lambda_2 + \lambda_3) - 2\lambda_2 = 2(\lambda_1 - 2\lambda_2 - \lambda_3) = 2L_3.
+\]
+
+\paragraph{Upper central chamber ($c \le a \le c + 2b$).}
+This closed cone is parametrized identically by $A, U, V \ge 0$ via
+\begin{equation}\label{eq:central-param}
+(\lambda_1, \lambda_2, \lambda_3, \lambda_4) = (A + 2U + V,\; A,\; -A - U,\; -A - U - V),
+\end{equation}
+where $A = \lambda_2 \ge 0$, $U = -(\lambda_2 + \lambda_3) = (a-c)/2 \ge 0$, and $V = \lambda_3 - \lambda_4 = c \ge 0$. Since $F \ne 0$, the denominator $D := \lambda_2 - \lambda_4 = 2A + U + V > 0$ is strictly positive. Define
+\begin{equation}\label{eq:central-weights}
+x := -\frac{2\lambda_2(\lambda_2 + \lambda_3)}{\lambda_2 - \lambda_4}, \qquad
+y := 2\lambda_1 - x, \qquad
+z := 2\lambda_2 + x, \qquad
+w := -2\lambda_3 - z.
+\end{equation}
+In the parametrization \eqref{eq:central-param},
+\begin{align*}
+x &= \frac{2AU}{D}, & y &= \frac{2(A+U+V)(2A+2U+V)}{D},\\
+z &= \frac{2A(2A+2U+V)}{D}, & w &= \frac{2U(A+U+V)}{D},
+\end{align*}
+so all four weights are nonnegative and obey the exact coherent cancellation identity
+\begin{equation}\label{eq:xy-zw}
+xy = \frac{4AU(A+U+V)(2A+2U+V)}{D^2} = zw.
+\end{equation}
+Now set
+\begin{equation}\label{eq:central-ctor}
+C := \sqrt{x}\, E_{12} + \sqrt{y}\, E_{14} + \sqrt{z}\, E_{23} + \sqrt{w}\, E_{43}.
+\end{equation}
+The only potentially nonzero off-diagonal entries of $CC^* - C^*C$ are at $(2,4)$ and $(4,2)$, both equal to $\sqrt{zw} - \sqrt{xy} = 0$ by \eqref{eq:xy-zw}. The diagonal of $CC^* - C^*C$ is $(x+y,\; z-x,\; -z-w,\; w-y) = 2(\lambda_1, \lambda_2, \lambda_3, \lambda_4)$, its squared singular spectrum is $(x+y,\; z+w,\; 0,\; 0) = (2\lambda_1, -2\lambda_3, 0, 0)$, and
+\[
+\|C\|_{\HS}^2 = x + y + z + w = 2(\lambda_1 - \lambda_3) = 2L_1.
+\]
+
+\paragraph{Lower chambers by reflection involution.}
+Let $J$ be the $4\times 4$ antidiagonal permutation matrix ($J_{ij} = \delta_{i,5-j}$) and set $F^\sharp := -JFJ$, whose ordered spectrum $(-\lambda_4, -\lambda_3, -\lambda_2, -\lambda_1)$ exchanges $a$ and $c$. If $D \in M_4(\mathbb{C})$ is either upper-chamber constructor for $F^\sharp$, then
+\begin{equation}\label{eq:reflection}
+C := JD^*J
+\end{equation}
+satisfies $CC^* - C^*C = J(D^*D - DD^*)J = -J(2F^\sharp)J = 2F$ with $\|C\|_{\HS}^2 = \|D\|_{\HS}^2$ and the same singular spectrum. This proves attainment on the lower central and lower outer chambers, completing the proof of Theorem~\ref{thm:d4-exact}.
+
+\section{Coherent interference and exact minimal optimal rank}\label{sec:rank}
+
+The central constructor \eqref{eq:central-ctor} is not a weighted shift: it superposes two coherent pathways $1 \to 2 \to 3$ and $1 \to 4 \to 3$ so that the $(2,4)$ off-diagonal coherences of $CC^*$ and $C^*C$ cancel identically via \eqref{eq:xy-zw}. As a concrete rational benchmark,
+\begin{equation}\label{eq:worked-ex}
+F = \diag\!\left(\frac{13}{4},\; \frac{1}{4},\; -\frac{3}{4},\; -\frac{11}{4}\right)
+\end{equation}
+lies in the upper central interior ($A = \frac{1}{4}$, $U = \frac{1}{2}$, $V = 2$) with $\kappa_4(F) = L_1 = 4$. Formula \eqref{eq:central-ctor} produces the rank-two matrix
+\begin{equation}\label{eq:worked-C}
+C = \frac{1}{\sqrt{12}} E_{12} + \sqrt{\frac{77}{12}} E_{14} + \sqrt{\frac{7}{12}} E_{23} + \sqrt{\frac{11}{12}} E_{43},
+\end{equation}
+for which $CC^* - C^*C = 2F$, $\spec(CC^*) = (\frac{13}{2}, \frac{3}{2}, 0, 0)$, and $\|C\|_{\HS}^2 = 8 = 2\kappa_4(F)$.
+
+\begin{proposition}[Complete minimal optimal-rank law]\label{prop:rank}
+For every nonzero traceless Hermitian $F \in M_4(\mathbb{C})$, let $n_+(F)$ and $n_-(F)$ denote the numbers of strictly positive and strictly negative eigenvalues of $F$. Then
+\begin{equation}\label{eq:rank-law}
+\min\bigl\{\rank C : CC^* - C^*C = 2F,\; \|C\|_{\HS}^2 = 2\kappa_4(F)\bigr\} = \max\{n_+(F), n_-(F)\}.
+\end{equation}
+Thus central interiors have minimal optimal rank $2$, outer interiors have rank $3$, sign-changing walls ($\lambda_2 = 0 > \lambda_3$ or $\lambda_2 > 0 = \lambda_3$) drop to rank $2$, and the two-level ray $(u,0,0,-u)$ ($u>0$) drops to rank $1$.
+\end{proposition}
+
+\begin{proof}
+If $\rank C = r$, then $P = CC^*$ and $Q = C^*C$ are positive semidefinite of rank $r$. By Weyl's inertia bound (equivalently Sylvester's law on $\ker P$ and $\ker Q$), $P - Q$ has at most $r$ strictly positive and at most $r$ strictly negative eigenvalues, so every feasible $C$ satisfies $\rank C \ge \max\{n_+(F), n_-(F)\}$. Conversely, inspecting the strictly positive entries of the optimal squared singular spectra in Table~\ref{tab:chambers} (realized by \eqref{eq:outer-ctor}, \eqref{eq:central-ctor}, and \eqref{eq:reflection}) shows exact equality on every nonzero stratum:
+\begin{itemize}
+\item Central interiors ($c < a < c+2b$ or $a < c < a+2b$) and the central symmetry wall ($a = c, b > 0$) have $\lambda_1 \ge \lambda_2 > 0 > \lambda_3 \ge \lambda_4$, inertia $(2,2)$, and two strictly positive optimal singular values.
+\item Outer interiors ($a > c+2b$ or $c > a+2b$) have inertia $(1,3)$ or $(3,1)$ and three strictly positive singular values.
+\item Outer/central sign walls ($\lambda_2 = 0 > \lambda_3$ with $a = c+2b, b>0$, or $\lambda_2 > 0 = \lambda_3$ with $c = a+2b, b>0$) have inertia $(1,2)$ or $(2,1)$, and the third singular value vanishes ($-2\lambda_2 = 0$ or $2\lambda_3 = 0$), leaving rank $2$.
+\item On the two-level ray $(u,0,0,-u)$ ($a = c = u > 0, b = 0$), inertia is $(1,1)$ and only $p_1 = 2u > 0$ survives, leaving rank $1$.
+\end{itemize}
+Hence the inertia lower bound is attained on every nonzero stratum.
+\end{proof}
+
+Figure~\ref{fig:tax-chambers} displays the exact trace-norm tax and the four-chamber rank geometry on the normalized gap simplex $a + b + c = 1$.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/fig1_tax_and_chambers.pdf}
+\caption{Normalized ordered gap simplex $a + b + c = 1$. Left: the exact trace-norm tax $\kappa_4(F)/(\|F\|_1/2) \in [1, 2]$. Right: the four Horn chambers with interior optimal ranks ($2$ in the central chambers, $3$ in the outer chambers), the sign-paired symmetry axis ($a = c$, tax $= 1$), and the central-chamber tax ceiling $3/2$ at $(2,0,-1,-1)$ and $(1,1,0,-2)$.}
+\label{fig:tax-chambers}
+\end{figure}
+
+\section{The sharp trace-norm tax and general-\texorpdfstring{$d$}{d} spike law}\label{sec:tax}
+
+For any nonzero traceless Hermitian $F \in M_d(\mathbb{C})$, write the half trace norm as
+\[
+P(F) := \frac{1}{2}\|F\|_1 = \sum_{\lambda_j > 0} \lambda_j = -\sum_{\lambda_j < 0} \lambda_j > 0.
+\]
+For every feasible $C$ with $CC^* - C^*C = 2F$, the triangle inequality in the trace norm gives $2\|F\|_1 = \|CC^* - C^*C\|_1 \le \|CC^*\|_1 + \|C^*C\|_1 = 2\|C\|_{\HS}^2$, hence $\kappa_d(F) \ge P(F)$ in every dimension $d$. In dimension four we determine the exact sharp range, its central-chamber refinement, and both equality sets.
+
+\begin{theorem}[Four-level trace-norm tax interval and extremizers]\label{thm:tax}
+For every nonzero traceless Hermitian $F \in M_4(\mathbb{C})$,
+\begin{equation}\label{eq:tax-bounds}
+1 \le \frac{\kappa_4(F)}{P(F)} \le 2.
+\end{equation}
+Furthermore:
+\begin{enumerate}
+\item[(i)] Lower equality $\kappa_4(F) = P(F)$ holds if and only if $\spec F = (u, v, -v, -u)$ for some $u \ge v \ge 0$ (equivalently $a = c$).
+\item[(ii)] On the central chambers ($\lambda_2 \ge 0 \ge \lambda_3$), the sharper ceiling $\kappa_4(F)/P(F) \le \frac{3}{2}$ holds, attained on the boundary rays proportional to $(2,0,-1,-1)$ and $(1,1,0,-2)$.
+\item[(iii)] Global upper equality $\kappa_4(F) = 2P(F)$ holds if and only if $\spec F$ is proportional to $(3,-1,-1,-1)$ or $(1,1,1,-3)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By reflection $F \mapsto F^\sharp$ (which preserves both $\kappa_4$ and $P$), it suffices to treat the two upper chambers.
+
+In the upper central chamber ($c \le a \le c + 2b$, so $\lambda_2 \ge 0 \ge \lambda_3$), write $a = c + d$ and $2b = d + e$ with $c, d, e \ge 0$. Direct substitution gives
+\[
+P(F) = \lambda_1 + \lambda_2 = c + d + \frac{e}{2}, \qquad
+\kappa_4(F) = L_1 = a + b = c + \frac{3}{2}d + \frac{e}{2}.
+\]
+Therefore
+\[
+\kappa_4(F) - P(F) = \frac{d}{2} \ge 0, \qquad
+\frac{3}{2}P(F) - \kappa_4(F) = \frac{c}{2} + \frac{e}{4} \ge 0, \qquad
+2P(F) - \kappa_4(F) = c + \frac{d + e}{2} > 0.
+\]
+Thus $1 \le \kappa_4(F)/P(F) \le 3/2 < 2$ throughout the upper central chamber, with $\kappa_4 = P \iff d = 0 \iff a = c$ (sign pairing) and $\kappa_4 = \frac{3}{2}P \iff c = e = 0$ (i.e., $a = 2b > 0, c = 0$, giving $\lambda \propto (2,0,-1,-1)$).
+
+In the upper outer chamber ($a \ge c + 2b$, so $\lambda_2 \le 0$), write $a = c + 2b + t$ with $b, c, t \ge 0$. Then
+\[
+P(F) = \lambda_1 = c + 2b + \frac{3}{4}t, \qquad
+\kappa_4(F) = L_3 = c + 3b + \frac{3}{2}t,
+\]
+whence
+\[
+\kappa_4(F) - P(F) = b + \frac{3}{4}t \ge 0, \qquad
+2P(F) - \kappa_4(F) = c + b \ge 0.
+\]
+Here $\kappa_4 = P \iff b = t = 0 \iff a = c$, while $\kappa_4 = 2P \iff b = c = 0$ and $t > 0$, i.e., $\lambda \propto (3,-1,-1,-1)$. Applying reflection yields the dual rays $(1,1,0,-2)$ and $(1,1,1,-3)$.
+\end{proof}
+
+For the upper spike $F = \diag(3,-1,-1,-1)$, the spectral diameter is $\lambda_1 - \lambda_4 = 4$, yet $\kappa_4(F) = 6 = 2P(F)$ (attained by $C = \sqrt{6}E_{14} + 2E_{43} + \sqrt{2}E_{32}$, $\|C\|_{\HS}^2 = 12$). This spike generalizes cleanly to every finite dimension $d \ge 2$ and proves that the worst-case trace-norm tax grows at least linearly with dimension.
+
+\begin{proposition}[Exact general-$d$ spike cost and unbounded trace-norm tax]\label{prop:general-d-spike}
+For every integer $d \ge 2$, let $F_{\mathrm{spike}}^{(d)} := \diag(d-1, -1, \dots, -1) \in M_d(\mathbb{C})$. Then
+\begin{equation}\label{eq:general-d-spike}
+\kappa_d\bigl(F_{\mathrm{spike}}^{(d)}\bigr) = \kappa_d\bigl(-F_{\mathrm{spike}}^{(d)}\bigr) = \frac{d(d-1)}{2}, \qquad
+\frac{\kappa_d\bigl(F_{\mathrm{spike}}^{(d)}\bigr)}{P\bigl(F_{\mathrm{spike}}^{(d)}\bigr)} = \frac{d}{2}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For each $r \in \{1,\dots,d-1\}$, choose the Lidskii triple $I_r = \{1,\dots,r\}$ ($\lambda(I_r) = 0$) and $J_r = K_r = \{1\} \cup \{d-r+2,\dots,d\}$ (of cardinality $r$). Applied to $\alpha(p) = (p_1,\dots,p_{d-1},0)$, $\beta(p) = (0,-p_{d-1},\dots,-p_1)$, and $\mu = 2\lambda = (2(d-1),-2,\dots,-2)$, we have
+\[
+\sum_{i \in I_r} \alpha_i + \sum_{j \in J_r} \beta_j = \sum_{m=1}^r p_m + \left(0 - \sum_{m=1}^{r-1} p_m\right) = p_r,
+\]
+and $\sum_{k \in K_r} \mu_k = 2(d-1) - 2(r-1) = 2(d-r)$. Hence $p_r \ge 2(d-r)$ for every $r = 1,\dots,d-1$, so
+\[
+2\kappa_d\bigl(F_{\mathrm{spike}}^{(d)}\bigr) \ge \sum_{r=1}^{d-1} 2(d-r) = d(d-1).
+\]
+Conversely, Proposition~\ref{prop:shift} gives partial sums $S_k = 2(d-1 - (k-1)) = 2(d-k)$ for $1 \le k \le d-1$, so $\frac{1}{2}\|C_{\mathrm{shift}}\|_{\HS}^2 = \frac{1}{2}\sum_{k=1}^{d-1} 2(d-k) = \frac{d(d-1)}{2}$, matching the lower bound. Since $P(F_{\mathrm{spike}}^{(d)}) = d - 1$, the tax ratio is $d/2$. Reflection $F \mapsto -F$ preserves $\kappa_d$ and $P$.
+\end{proof}
+
+\section{Sharp balanced three-kick loop synthesis}\label{sec:control}
+
+We now translate Theorem~\ref{thm:d4-exact} into an exact finite control resource law. Consider three Hermitian kicks $h_1, h_2, h_3 \in M_4(\mathbb{C})$ balanced modulo the center, so their traceless parts $x_j := h_j - \frac{\Tr h_j}{4} I_4$ satisfy $x_1 + x_2 + x_3 = 0$. For the chosen loop orientation, the second-order Magnus/geometric Hamiltonian is
+\begin{equation}\label{eq:hgeo}
+H_{\mathrm{geo}} := \frac{i}{2}[x_1, x_2],
+\end{equation}
+and the gauge-invariant Hilbert--Schmidt perimeter is
+\begin{equation}\label{eq:S2}
+S_2 := \sum_{j=1}^3 \dist_{\HS}(h_j, \mathbb{R}I_4) = \sum_{j=1}^3 \|x_j\|_{\HS}.
+\end{equation}
+
+\begin{theorem}[Exact four-level triangular loop action]\label{thm:three-kick}
+Among all balanced three-kick loops in $M_4(\mathbb{C})$ generating $H_{\mathrm{geo}} = F$,
+\begin{equation}\label{eq:S2-opt}
+\inf S_2^2 = 12\sqrt{3}\,\kappa_4(F).
+\end{equation}
+The infimum is attained by an equilateral triangle in the real Hilbert space of traceless Hermitian matrices. Under the quadratic energy objective $E := \sum_{j=1}^3 \|x_j\|_{\HS}^2$, the exact minimum is $\min E = 4\sqrt{3}\,\kappa_4(F)$.
+\end{theorem}
+
+\begin{proof}
+If $F = 0$, the zero loop $x_1 = x_2 = x_3 = 0$ achieves $S_2^2 = 0 = 12\sqrt{3}\,\kappa_4(0)$ and $E = 0$. Assume now $F \ne 0$.
+
+For any feasible triple $(x_1, x_2, x_3)$ with $H_{\mathrm{geo}} = F \ne 0$, we must have $x_1 \ne 0$. Let $x_2^\perp := x_2 - \frac{\langle x_1, x_2 \rangle_{\HS}}{\|x_1\|_{\HS}^2} x_1$ be the $\HS$-orthogonal projection of $x_2$ onto $x_1^\perp$. Removing the multiple of $x_1$ preserves $[x_1, x_2]$, and the Euclidean area of the matrix triangle with sides $(x_1, x_2, x_3)$ is $\Delta = \frac{1}{2}\|x_1\|_{\HS}\|x_2^\perp\|_{\HS}$. Setting $A = x_1$ and $B = -x_2^\perp/2$ gives $-i[A,B] = \frac{i}{2}[x_1, x_2^\perp] = H_{\mathrm{geo}} = F$, so $\kappa_4(F) \le \|A\|_{\HS}\|B\|_{\HS} = \Delta$. By the sharp triangular isoperimetric inequality in a real inner-product space, $\Delta \le S_2^2 / (12\sqrt{3})$ (and by Cauchy--Schwarz, $S_2^2 \le 3E$, so $\Delta \le E/(4\sqrt{3})$). Thus $S_2^2 \ge 12\sqrt{3}\,\kappa_4(F)$ and $E \ge 4\sqrt{3}\,\kappa_4(F)$.
+
+Conversely, let $(A, B)$ be an optimal traceless Hermitian pair attaining $-i[A,B] = F$ and $\|A\|_{\HS}\|B\|_{\HS} = \kappa_4(F)$ (guaranteed by Theorem~\ref{thm:horn-lp} and Theorem~\ref{thm:d4-exact}). Since $F \ne 0$, $A \ne 0$. Define the orthogonally projected factor
+\[
+B_\perp := B - \frac{\langle A, B \rangle_{\HS}}{\|A\|_{\HS}^2}\, A.
+\]
+Then $B_\perp$ is traceless Hermitian, $\langle A, B_\perp \rangle_{\HS} = 0$, $-i[A, B_\perp] = -i[A, B] = F \ne 0$ (so $B_\perp \ne 0$), and $\|B_\perp\|_{\HS} \le \|B\|_{\HS}$ (in fact equality holds by optimality of $(A,B)$). Rescale via $s := (\|B_\perp\|_{\HS}/\|A\|_{\HS})^{1/2} > 0$ to $\tilde{A} := sA$ and $\tilde{B} := s^{-1}B_\perp$, which satisfy $\langle \tilde{A}, \tilde{B} \rangle_{\HS} = 0$, $-i[\tilde{A}, \tilde{B}] = F$, and $\|\tilde{A}\|_{\HS}^2 = \|\tilde{B}\|_{\HS}^2 = \|A\|_{\HS}\|B_\perp\|_{\HS} = \kappa_4(F)$. With $\alpha := (4/\sqrt{3})^{1/2}$, set
+\[
+x_1 := \alpha \tilde{A}, \qquad
+x_2 := \alpha\left(-\frac{1}{2}\tilde{A} - \frac{\sqrt{3}}{2}\tilde{B}\right), \qquad
+x_3 := \alpha\left(-\frac{1}{2}\tilde{A} + \frac{\sqrt{3}}{2}\tilde{B}\right).
+\]
+Then $x_1 + x_2 + x_3 = 0$, $\frac{i}{2}[x_1, x_2] = -\frac{i\sqrt{3}\alpha^2}{4}[\tilde{A}, \tilde{B}] = -i[\tilde{A}, \tilde{B}] = F$, and each side has squared norm $\|x_j\|_{\HS}^2 = \alpha^2 \kappa_4(F) = \frac{4}{\sqrt{3}}\kappa_4(F)$. Hence $S_2^2 = (3\alpha\sqrt{\kappa_4(F)})^2 = 12\sqrt{3}\,\kappa_4(F)$ and $E = 3\alpha^2\kappa_4(F) = 4\sqrt{3}\,\kappa_4(F)$.
+\end{proof}
+
+\section{Exact Lidskii-to-Horn phase transition at dimension five}\label{sec:d5-transition}
+
+In Section~\ref{subsec:d4-lower} we observed that all eight active inequalities in Table~\ref{tab:horn-duals} are Weyl/Lidskii inequalities ($\lambda(I)=0$ or $\lambda(J)=0$). A natural question is whether the Weyl/Lidskii subset of \eqref{eq:horn-ineq} always suffices to determine $\kappa_d(F)$ for $d \ge 5$. For any $d \ge 2$, define the \emph{Lidskii relaxation} $\kappa_d^{\Lid}(F)$ as the optimal value of \eqref{eq:horn-lp} when \eqref{eq:horn-ineq} is restricted solely to Weyl/Lidskii triples ($\lambda(I)=0$ or $\lambda(J)=0$). By Theorem~\ref{thm:d4-exact}, $\kappa_d^{\Lid}(F) = \kappa_d(F)$ for all $d \le 4$. We now prove that $d = 4$ is the sharp boundary of this regime.
+
+\begin{theorem}[Exact dimension-five non-Lidskii obstruction]\label{thm:d5-transition}
+In dimension $d=5$, let $F_5 := \diag(4, 4, -2, -3, -3) \in M_5(\mathbb{C})$. Then the 56-inequality Weyl/Lidskii relaxation strictly underestimates the true inverse commutator cost:
+\begin{equation}\label{eq:d5-gap}
+\kappa_5^{\Lid}(F_5) = 10 < 11 = \kappa_5(F_5).
+\end{equation}
+Specifically:
+\begin{enumerate}
+\item[(i)] The vector $p_{\Lid} = (8, 8, 4, 0, 0)$ satisfies monotonicity and all $56$ Weyl/Lidskii inequalities of $d=5$ for $\gamma = 2\lambda = (8,8,-4,-6,-6)$, while the three Lidskii triples $(1;1;1)$, $(2;1;2)$, and $(1234;1245;1245)$ force $p_1 + p_2 + p_3 + p_4 \ge 8 + 8 + 4 + 0 = 20$; hence $\kappa_5^{\Lid}(F_5) = 10$.
+\item[(ii)] The single genuinely non-Lidskii Horn triple $(I;J;K) = (\{1,2,4\};\{1,2,4\};\{1,2,5\}) \in T_3^5$, with nonzero partitions $\lambda(I) = \lambda(J) = (1)$, $\lambda(K) = (2)$, and Littlewood--Richardson coefficient $c^{(2)}_{(1),(1)} = 1$, enforces $p_1 \ge \mu_1 + \mu_2 + \mu_5 = 10$. Combined with $(2;1;2)$ ($p_2 \ge 8$), $(1234;1245;1245)$ ($p_3 \ge 4$), and $p_4 \ge 0$, this yields $p_1 + p_2 + p_3 + p_4 \ge 22$, i.e., $\kappa_5(F_5) \ge 11$.
+\item[(iii)] The explicit five-entry rank-three matrix
+\begin{equation}\label{eq:d5-witness-C}
+C_5 := \frac{8}{\sqrt{7}} E_{15} + \sqrt{\frac{6}{7}} E_{45} + \sqrt{\frac{8}{7}} E_{21} + \sqrt{\frac{48}{7}} E_{24} + 2 E_{53}
+\end{equation}
+satisfies $C_5 C_5^* - C_5^* C_5 = 2F_5$, $\spec(C_5 C_5^*) = (10, 8, 4, 0, 0)$, and $\|C_5\|_{\HS}^2 = 22$, proving $\kappa_5(F_5) = 11$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For $\mu = (8,8,-4,-6,-6)$ and $p = (p_1,p_2,p_3,p_4,0)$, the triples $(1;1;1)$, $(2;1;2)$, and $(1234;1245;1245)$ give $p_1 \ge \mu_1 = 8$, $p_2 \ge \mu_2 = 8$, and $p_3 \ge \mu_1+\mu_2+\mu_4+\mu_5 = -\mu_3 = 4$; adding $p_4 \ge 0$ gives $\sum_{j=1}^4 p_j \ge 20$. Direct evaluation of all $56$ Weyl/Lidskii inequalities (machine-checked in both Lean~4.36.0 and exact integer Python) confirms that $p_{\Lid} = (8,8,4,0,0)$ is feasible for every Lidskii inequality, proving (i).
+
+For (ii), the triple $(\{1,2,4\};\{1,2,4\};\{1,2,5\})$ has $\lambda(I) = (4-3, 2-2, 1-1) = (1)$, $\lambda(J) = (1)$, and $\lambda(K) = (5-3, 2-2, 1-1) = (2)$, with $c^{(2)}_{(1),(1)} = 1 > 0$ (from $s_{(1)}^2 = s_{(2)} + s_{(1,1)}$). Applied to $\alpha(p) = (p_1,p_2,p_3,p_4,0)$ and $\beta(p) = (0,-p_4,-p_3,-p_2,-p_1)$, its right-hand side is $(p_1 + p_2 + p_4) + (0 - p_4 - p_2) = p_1$ while its left-hand side is $\mu_1 + \mu_2 + \mu_5 = 8 + 8 - 6 = 10$. Thus $p_1 \ge 10$, lifting $p_1 + p_2 + p_3 + p_4 \ge 10 + 8 + 4 + 0 = 22$ and $\kappa_5(F_5) \ge 11$.
+
+For (iii), direct calculation from \eqref{eq:d5-witness-C} shows that the only off-diagonal entries of $C_5 C_5^*$ and $C_5^* C_5$ are at $(1,4)$ and $(4,1)$, where both equal $\frac{8\sqrt{6}}{7}$ and cancel identically. The diagonal entries of $C_5 C_5^* - C_5^* C_5$ are
+\[
+\left(\frac{64 - 8}{7},\; \frac{8 + 48}{7},\; 0 - 4,\; \frac{6 - 48}{7},\; 4 - \frac{64 + 6}{7}\right) = (8,\; 8,\; -4,\; -6,\; -6) = 2F_5,
+\]
+and $\|C_5\|_{\HS}^2 = \frac{64 + 6 + 8 + 48}{7} + 4 = 18 + 4 = 22$. The eigenvalues of $C_5 C_5^*$ are $\{10, 0\}$ on block $\{1,4\}$, $\{8\}$ on $\{2\}$, $\{0\}$ on $\{3\}$, and $\{4\}$ on $\{5\}$, i.e., $(10,8,4,0,0)$. Thus $\kappa_5(F_5) = 11$.
+\end{proof}
+
+\section{Machine-checked formalization and reproducible certificates}\label{sec:verification}
+
+While every theorem in Sections~\ref{sec:d4-formula}--\ref{sec:d5-transition} is proved analytically above, the public MIT artifact repository\footnote{\url{https://github.com/lluiseriksson/four-level-inverse-commutator-cost-v2} (release tag \texttt{v1.0.0}).} provides three independent layers of machine-checked verification:
+
+\begin{enumerate}\sloppy
+\item \textbf{Standalone zero-Mathlib Lean~4.36.0 formalization} (\path{lean/InverseCommutatorCostV2.lean}, audited by \path{lean/AuditAxioms.lean} under \texttt{lean -DwarningAsError=true}): 25 exported theorems with zero \texttt{sorry}, zero warnings, zero \texttt{native\_decide}, and zero custom axioms (depending only on standard Lean kernel axioms). The suite formally proves Proposition~\ref{prop:shift} (universal partial-sum nonnegativity and telescoping for arbitrary $d \in \mathbb{N}$), Proposition~\ref{prop:general-d-spike} (universal $d \ge 2$ spike identity), Theorem~\ref{thm:d4-exact} (universal Table~\ref{tab:horn-duals} lower bound, universal nonnegativity of all 41 Horn residuals across all four closed chambers, exact $4\times 4$ matrix self-commutator algebra over an arbitrary commutative ring \texttt{SimpleCommRing R} for \eqref{eq:outer-ctor}, \eqref{eq:central-ctor}, and \eqref{eq:reflection}, plus cleared-denominator weight nonnegativity and $XY = ZW$ cancellation), Proposition~\ref{prop:rank}, Theorem~\ref{thm:tax} (global $[1,2]$, central ceiling $3/2$, and both iff equality characterizations), Theorem~\ref{thm:three-kick} algebraic constants, and Theorem~\ref{thm:d5-transition} (all 56 Lidskii inequalities at $p_{\Lid}$, the non-Lidskii lower bound $11$, and exact $5\times 5$ matrix equality for $\sqrt{7}\,C_5$).
+
+\item \textbf{AST-audited zero-float exact Python/SymPy verifier} (\path{src/python/verify_commutator_cost_v2.py}, audited by \path{ast_zero_float_audit.py} as \path{ZERO_FLOAT_AST_CLEAN} with zero float literals or floating-point libraries, and tested via \texttt{pytest -W error}, 6/6 passing): independently enumerates $T_r^4$ and $T_r^5$ by both recursive Horn inequalities and skew-SSYT Yamanouchi Littlewood--Richardson coefficients, confirming identical lists of sizes $10+21+10 = 41$ ($d=4$, canonical JSON SHA-256 \texttt{\seqsplit{ce6066ad733ecb382c2db2a9f4f6da52998b614833881757359fd48e0de0caf4}}) and $15+56+56+15 = 142$ ($d=5$, SHA-256 \texttt{\seqsplit{9120fa475514cfcb1bbdb74737d8585af33bba0baf160be286bbd9f62ab187ba}}); certifies nonnegative rational polynomial expansions for all 41 $d=4$ Horn residuals on all four closed chambers; and symbolically checks all $d=4$ constructors, the worked example \eqref{eq:worked-ex}--\eqref{eq:worked-C}, three-kick equilateral synthesis, general-$d$ spikes ($d=2,\dots,12$), and the $d=5$ rank-three witness \eqref{eq:d5-witness-C}.
+
+\item \textbf{Independent deterministic SciPy/HiGHS campaign} (\path{src/python/generate_figures_and_lp.py}, strictly separated from the zero-float verifier): solves the full 41-inequality LP across $N=768$ deterministic random $d=4$ spectra (seed \texttt{20260810}), observing a maximum discrepancy from \eqref{eq:kappa4-formula} of $4.44\times 10^{-16}$ and a maximum direct constructor Frobenius residual of $1.21\times 10^{-15}$ (Figure~\ref{fig:lp-rank}). In $d=5$ ($N=768$ deterministic random spectra, seed \texttt{20261205}), $56/768$ ($7.3\%$) of sampled spectra exhibit a strict gap $\kappa_5(F) > \kappa_5^{\Lid}(F)$, with maximum sampled relative gap $6.16\%$ alongside the exact $+10\%$ gap on $F_5$ (Figure~\ref{fig:d5-gap}).
+\end{enumerate}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/fig2_lp_and_rank_transition.pdf}
+\caption{Left: closed formula \eqref{eq:kappa4-formula} versus independent 41-inequality SciPy/HiGHS LP across $N=768$ deterministic spectra (max discrepancy $4.44\times 10^{-16}$, matching Section~\ref{sec:verification}). Right: normalized optimal squared singular values along the transverse slice $b = 0.15(a+b+c)$, showing $p_3$ activating precisely at the rank-two/rank-three chamber walls.}
+\label{fig:lp-rank}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/fig3_d5_lidskii_horn_gap.pdf}
+\caption{Left: exact 142-inequality Horn LP tax $\kappa_5(F)/P(F)$ versus 56-inequality Lidskii relaxation $\kappa_5^{\Lid}(F)/P(F)$ across $N=768$ deterministic $d=5$ spectra ($56/768 = 7.3\%$ exhibit a strict gap), highlighting the exact integer witness $F_5 = \diag(4,4,-2,-3,-3)$ at $(10/8, 11/8)$. Right: general-$d$ exact spike tax $\kappa_d(F_{\mathrm{spike}}^{(d)})/P = d/2$ (Proposition~\ref{prop:general-d-spike}) compared with the $d=4$ central-chamber ceiling $3/2$ and universal lower bound $1$.}
+\label{fig:d5-gap}
+\end{figure}
+
+The full POSIX verification and figure replay command in the repository root is:
+{\small
+\begin{verbatim}
+lean -DwarningAsError=true -o lean/InverseCommutatorCostV2.olean \
+       lean/InverseCommutatorCostV2.lean \
+  && LEAN_PATH=lean lean -DwarningAsError=true lean/AuditAxioms.lean \
+  && python src/python/ast_zero_float_audit.py \
+  && python src/python/verify_commutator_cost_v2.py \
+  && python src/python/generate_figures_and_lp.py \
+  && pytest -W error
+\end{verbatim}
+}
+
+\section{Scope, limitations, and open problems}\label{sec:scope}
+
+Our results are exact within finite-dimensional matrix analysis under the unnormalized Hilbert--Schmidt norm. They do not address unbounded canonical commutation relations, operator-norm or Schatten-$p$ ($p \ne 2$) objectives, spatial locality constraints on $A$ and $B$, infinite-dimensional von Neumann factors, or hardware pulse-duration models. Theorem~\ref{thm:three-kick} covers exactly three balanced Hermitian kicks in one four-level block under the convention \eqref{eq:hgeo}--\eqref{eq:S2} and is not a controllability theorem under a restricted laboratory gate set.
+
+Three concrete open problems stand out from the present framework:
+\begin{enumerate}
+\item \emph{Minimal irredundant $d=5$ Horn dual:} Theorem~\ref{thm:d5-transition} proves that non-Lidskii Horn facets enter at $d=5$; determining the minimal irredundant facet set and closed coherent constructors for all $d=5$ chambers remains open.
+\item \emph{General-$d$ trace-norm tax ceiling:} Proposition~\ref{prop:general-d-spike} proves $\sup_{F \ne 0} \kappa_d(F)/P(F) \ge d/2$ with attainment on $(d-1,-1,\dots,-1)$ (and exact equality for $d=2,3,4$); deciding whether $\kappa_d(F)/P(F) \le d/2$ holds universally for all $d \ge 5$ is an attractive open problem.
+\item \emph{Locality and subalgebra synthesis tax:} Imposing a fixed graph locality or restricted Lie subalgebra on $A, B$ in \eqref{eq:kappa-def} replaces the unitary-invariant Horn cone by a non-invariant feasibility set whose exact synthesis penalty remains to be quantified.
+\end{enumerate}
+
+\section*{Data, code, and AI-assistance statement}
+
+All theorems are proved analytically within this manuscript. The complete MIT-licensed verification repository---including LaTeX source, standalone Lean~4.36.0 proofs, axiom audit, AST-audited zero-float SymPy verifier, deterministic SciPy/HiGHS campaign, figures, and continuous integration workflow---is archived at \url{https://github.com/lluiseriksson/four-level-inverse-commutator-cost-v2} (tag \texttt{v1.0.0}). The author directed the research program, formulated the problems, verified every mathematical statement and proof, and takes full responsibility for the manuscript. AI systems (OpenAI Codex in v1; Google Antigravity in this v2 upgrade) assisted with literature verification, algebraic exploration, Lean~4 formalization, symbolic/numerical code generation, plotting, and drafting; AI assistance does not substitute for the explicit proofs or machine-checked certificates supplied here.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

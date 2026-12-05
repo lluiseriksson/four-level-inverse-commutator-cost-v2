@@ -1,0 +1,54 @@
+name: Verify Lean 4, Zero-Float SymPy, and Tests
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Lean 4.36.0 via elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Compile Lean 4.36.0 formalization and audit axioms
+        run: |
+          lean --version
+          lean -DwarningAsError=true -o lean/InverseCommutatorCostV2.olean lean/InverseCommutatorCostV2.lean
+          LEAN_PATH=lean lean -DwarningAsError=true lean/AuditAxioms.lean > axiom_audit.txt
+          cat axiom_audit.txt
+          if grep -iE "sorryAx|custom|unsafe" axiom_audit.txt; then
+            echo "FORBIDDEN AXIOM DETECTED" >&2
+            exit 1
+          fi
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install sympy numpy scipy matplotlib pytest
+
+      - name: Run zero-float AST audit, exact verifier, numerical campaign, and pytest
+        run: |
+          python src/python/ast_zero_float_audit.py
+          python src/python/verify_commutator_cost_v2.py
+          python src/python/generate_figures_and_lp.py
+          pytest -W error -v
+
+      - name: Enforce zero legacy archive references
+        run: |
+          if grep -riI "vixra" lean/ src/ tests/ paper/paper.tex paper/references.bib README.md CITATION.cff; then
+            echo "FORBIDDEN LEGACY ARCHIVE REFERENCE DETECTED" >&2
+            exit 1
+          fi

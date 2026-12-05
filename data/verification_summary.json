@@ -1,0 +1,167 @@
+{
+  "zero_float_exact": true,
+  "d4_counts_by_r": {
+    "1": 10,
+    "2": 21,
+    "3": 10,
+    "total": 41
+  },
+  "d4_canonical_sha256": "ce6066ad733ecb382c2db2a9f4f6da52998b614833881757359fd48e0de0caf4",
+  "d5_counts_by_r": {
+    "1": 15,
+    "2": 56,
+    "3": 56,
+    "4": 15,
+    "total": 142
+  },
+  "d5_canonical_sha256": "9120fa475514cfcb1bbdb74737d8585af33bba0baf160be286bbd9f62ab187ba",
+  "general_d_spikes": {
+    "max_d_checked": 12,
+    "all_passed": true,
+    "spikes": [
+      {
+        "d": 2,
+        "kappa_d": "1",
+        "P_spike": "1",
+        "tax_ratio": "1"
+      },
+      {
+        "d": 3,
+        "kappa_d": "3",
+        "P_spike": "2",
+        "tax_ratio": "3/2"
+      },
+      {
+        "d": 4,
+        "kappa_d": "6",
+        "P_spike": "3",
+        "tax_ratio": "2"
+      },
+      {
+        "d": 5,
+        "kappa_d": "10",
+        "P_spike": "4",
+        "tax_ratio": "5/2"
+      },
+      {
+        "d": 6,
+        "kappa_d": "15",
+        "P_spike": "5",
+        "tax_ratio": "3"
+      },
+      {
+        "d": 7,
+        "kappa_d": "21",
+        "P_spike": "6",
+        "tax_ratio": "7/2"
+      },
+      {
+        "d": 8,
+        "kappa_d": "28",
+        "P_spike": "7",
+        "tax_ratio": "4"
+      },
+      {
+        "d": 9,
+        "kappa_d": "36",
+        "P_spike": "8",
+        "tax_ratio": "9/2"
+      },
+      {
+        "d": 10,
+        "kappa_d": "45",
+        "P_spike": "9",
+        "tax_ratio": "5"
+      },
+      {
+        "d": 11,
+        "kappa_d": "55",
+        "P_spike": "10",
+        "tax_ratio": "11/2"
+      },
+      {
+        "d": 12,
+        "kappa_d": "66",
+        "P_spike": "11",
+        "tax_ratio": "6"
+      }
+    ]
+  },
+  "d4_verification": {
+    "table1_all_lidskii": true,
+    "chambers": {
+      "upper_central": {
+        "horn_41_all_nonneg": true
+      },
+      "upper_outer": {
+        "horn_41_all_nonneg": true
+      },
+      "lower_central": {
+        "horn_41_all_nonneg": true
+      },
+      "lower_outer": {
+        "horn_41_all_nonneg": true
+      }
+    },
+    "constructors_verified": [
+      "outer_eq7",
+      "central_eq10",
+      "example_eq12_13",
+      "spike_3_m1_m1_m1",
+      "central_wall_2_0_m1_m1",
+      "three_kick_equilateral"
+    ]
+  },
+  "d5_phase_transition": {
+    "witness_spectrum": [
+      4,
+      4,
+      -2,
+      -3,
+      -3
+    ],
+    "d5_horn_total": 142,
+    "d5_lidskii_count": 56,
+    "d5_non_lidskii_count": 86,
+    "kappa5_lidskii": 10,
+    "kappa5_exact": 11,
+    "strict_gap": 1,
+    "non_lidskii_triple": [
+      [
+        1,
+        2,
+        4
+      ],
+      [
+        1,
+        2,
+        4
+      ],
+      [
+        1,
+        2,
+        5
+      ]
+    ],
+    "lr_partitions": {
+      "I": [
+        1
+      ],
+      "J": [
+        1
+      ],
+      "K": [
+        2
+      ],
+      "c": 1
+    },
+    "optimal_squared_singular_spectrum": [
+      10,
+      8,
+      4,
+      0,
+      0
+    ],
+    "matrix_verified": true
+  }
+}
